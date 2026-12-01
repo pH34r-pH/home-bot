@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "kind": "requirement-evidence",
+  "revision": "f888dd23cdd7b3d324a553dd3a3537e3d2850e5a",
+  "features": [
+    "robot-control"
+  ],
+  "cases": {
+    "RC-001": {
+      "requirements": [
+        "robot-control#RC-FR-001",
+        "robot-control#RC-SC-001"
+      ]
+    },
+    "RC-002": {
+      "requirements": [
+        "robot-control#RC-FR-002",
+        "robot-control#RC-SC-001"
+      ]
+    },
+    "RC-003": {
+      "requirements": [
+        "robot-control#RC-FR-003",
+        "robot-control#RC-SC-001"
+      ]
+    },
+    "RC-004": {
+      "requirements": [
+        "robot-control#RC-FR-004",
+        "robot-control#RC-SC-001"
+      ]
+    },
+    "RC-005": {
+      "requirements": [
+        "robot-control#RC-FR-005",
+        "robot-control#RC-SC-001"
+      ]
+    },
+    "RC-006": {
+      "requirements": [
+        "robot-control#RC-FR-006",
+        "robot-control#RC-SC-001"
+      ]
+    },
+    "RC-007": {
+      "requirements": [
+        "robot-control#RC-FR-007",
+        "robot-control#RC-SC-001"
+      ]
+    },
+    "RC-008": {
+      "requirements": [
+        "robot-control#RC-FR-008",
+        "robot-control#RC-SC-001"
+      ]
+    }
+  },
+  "tasks": {},
+  "results": null
+}

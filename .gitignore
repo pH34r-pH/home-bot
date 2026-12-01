@@ -6,7 +6,10 @@ __pycache__/
 .ruff_cache/
 .tools/
 artifacts/
-build/
+# Build output stays ignored; living-specification records under build/<feature>/ are tracked.
+/build/*
+!/build/robot-control/
+/*/**/build/
 dist/
 .DS_Store
 Thumbs.db
