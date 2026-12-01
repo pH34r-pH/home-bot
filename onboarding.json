@@ -1,0 +1,200 @@
+{
+  "schema_version": 1,
+  "kind": "brownfield-onboarding-record",
+  "repository": "pH34r-pH/home-bot",
+  "baseline_revision": "f888dd23cdd7b3d324a553dd3a3537e3d2850e5a",
+  "areas": [
+    {
+      "feature_id": "robot-control",
+      "paths": [
+        "src/home_bot/control.py"
+      ]
+    }
+  ],
+  "requirements": {
+    "robot-control#RC-FR-001": {
+      "sources": [
+        {
+          "kind": "documentation",
+          "reference": "AGENTS.md"
+        },
+        {
+          "kind": "code",
+          "reference": "src/home_bot/control.py"
+        }
+      ]
+    },
+    "robot-control#RC-FR-002": {
+      "sources": [
+        {
+          "kind": "documentation",
+          "reference": "AGENTS.md"
+        },
+        {
+          "kind": "code",
+          "reference": "src/home_bot/control.py"
+        }
+      ]
+    },
+    "robot-control#RC-FR-003": {
+      "sources": [
+        {
+          "kind": "documentation",
+          "reference": "AGENTS.md"
+        },
+        {
+          "kind": "code",
+          "reference": "src/home_bot/control.py"
+        }
+      ]
+    },
+    "robot-control#RC-FR-004": {
+      "sources": [
+        {
+          "kind": "documentation",
+          "reference": "AGENTS.md"
+        },
+        {
+          "kind": "code",
+          "reference": "src/home_bot/control.py"
+        }
+      ]
+    },
+    "robot-control#RC-FR-005": {
+      "sources": [
+        {
+          "kind": "documentation",
+          "reference": "AGENTS.md"
+        },
+        {
+          "kind": "code",
+          "reference": "src/home_bot/control.py"
+        }
+      ]
+    },
+    "robot-control#RC-FR-006": {
+      "sources": [
+        {
+          "kind": "documentation",
+          "reference": "AGENTS.md"
+        },
+        {
+          "kind": "code",
+          "reference": "src/home_bot/control.py"
+        }
+      ]
+    },
+    "robot-control#RC-FR-007": {
+      "sources": [
+        {
+          "kind": "documentation",
+          "reference": "AGENTS.md"
+        },
+        {
+          "kind": "code",
+          "reference": "src/home_bot/control.py"
+        }
+      ]
+    },
+    "robot-control#RC-FR-008": {
+      "sources": [
+        {
+          "kind": "documentation",
+          "reference": "AGENTS.md"
+        },
+        {
+          "kind": "code",
+          "reference": "src/home_bot/control.py"
+        }
+      ]
+    },
+    "robot-control#RC-SC-001": {
+      "sources": [
+        {
+          "kind": "documentation",
+          "reference": "build/robot-control/tests.md"
+        }
+      ]
+    }
+  },
+  "known_defects": [],
+  "oracle": [
+    {
+      "case": "RC-001",
+      "requirements": [
+        "robot-control#RC-FR-001",
+        "robot-control#RC-SC-001"
+      ],
+      "expected_source": "adopted-existing-test",
+      "reference": "tests/test_control.py::test_invalid_motion_cannot_enter_control_loop"
+    },
+    {
+      "case": "RC-002",
+      "requirements": [
+        "robot-control#RC-FR-002",
+        "robot-control#RC-SC-001"
+      ],
+      "expected_source": "adopted-existing-test",
+      "reference": "tests/test_control.py::test_invalid_motion_cannot_enter_control_loop (+1 more)"
+    },
+    {
+      "case": "RC-003",
+      "requirements": [
+        "robot-control#RC-FR-003",
+        "robot-control#RC-SC-001"
+      ],
+      "expected_source": "adopted-existing-test",
+      "reference": "tests/test_control.py::test_invalid_motion_cannot_enter_control_loop"
+    },
+    {
+      "case": "RC-004",
+      "requirements": [
+        "robot-control#RC-FR-004",
+        "robot-control#RC-SC-001"
+      ],
+      "expected_source": "adopted-existing-test",
+      "reference": "tests/test_control.py::test_invalid_motion_cannot_enter_control_loop"
+    },
+    {
+      "case": "RC-005",
+      "requirements": [
+        "robot-control#RC-FR-005",
+        "robot-control#RC-SC-001"
+      ],
+      "expected_source": "adopted-existing-test",
+      "reference": "tests/test_control.py::test_invalid_motion_cannot_enter_control_loop"
+    },
+    {
+      "case": "RC-006",
+      "requirements": [
+        "robot-control#RC-FR-006",
+        "robot-control#RC-SC-001"
+      ],
+      "expected_source": "adopted-existing-test",
+      "reference": "tests/test_control.py::test_saturation_preserves_turn_curvature"
+    },
+    {
+      "case": "RC-007",
+      "requirements": [
+        "robot-control#RC-FR-007",
+        "robot-control#RC-SC-001"
+      ],
+      "expected_source": "adopted-existing-test",
+      "reference": "tests/test_control.py::test_watchdog_stops_in_fast_simulation (+2 more)"
+    },
+    {
+      "case": "RC-008",
+      "requirements": [
+        "robot-control#RC-FR-008",
+        "robot-control#RC-SC-001"
+      ],
+      "expected_source": "adopted-existing-test",
+      "reference": "tests/test_control.py::test_odometry_straight_and_pure_rotation (+1 more)"
+    }
+  ],
+  "acceptance": {
+    "state": "candidate"
+  },
+  "initial_gaps": [],
+  "spec_kit_layout": null
+}

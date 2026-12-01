@@ -20,6 +20,15 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - name: Unit and HTTP API tests
         run: python -m unittest discover -s tests -v
+      - name: Specification layout and onboarding record
+        if: matrix.python-version == '3.12'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m venv "$RUNNER_TEMP/specified-tools"
+          "$RUNNER_TEMP/specified-tools/bin/python" -m pip install --disable-pip-version-check --no-input "specified-development-tools[authoring] @ git+https://github.com/pH34r-pH/specified-development@460e6e1a7199fc6383ade68c727a72e4a4fb8ee7"
+          "$RUNNER_TEMP/specified-tools/bin/specified-check-layout" --root .
+          "$RUNNER_TEMP/specified-tools/bin/specified-onboarding" onboarding.json --root .
       - name: Generated world consistency
         run: python scripts/build_worlds.py --check
       - name: Compile Python modules
