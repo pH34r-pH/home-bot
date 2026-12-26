@@ -12,6 +12,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from compare_pilots import comparison, verified_attempt
+from run_pilot import output_digests
 
 
 def rows(x, heading, *, sim_time=1.0):
@@ -79,16 +80,18 @@ class PilotComparisonTests(unittest.TestCase):
 
     def test_requested_and_applied_controls_are_bound_separately_from_wall_times(self):
         receipt_file = self.root / "pilot-receipt.json"
-        receipt_file.write_text(json.dumps({
+        runtime = {"python": "synthetic", "physics_step_ms": 16}
+        receipt = {
             "attempt_id": self.reference["attempt_id"],
             "source_commit": "1" * 40, "source_dirty": False, "inputs_sha256": {},
-            "outputs_sha256": {}, "world": {"basicTimeStep": 16, "randomSeed": 7},
-            "runtime": self.reference["runtime"],
-        }), encoding="utf-8")
-        pin = hashlib.sha256(receipt_file.read_bytes()).hexdigest()
+            "schema_version": 1, "exit_code": 0, "world": {"basicTimeStep": 16, "randomSeed": 7},
+            "runtime": {**self.reference["runtime"], "runner_python": "synthetic",
+                        "webots_launcher_sha256": "d" * 64, "evaluator": runtime},
+        }
         pilot, evaluator = self.root / "pilot", self.root / "evaluator"
         pilot.mkdir()
         evaluator.mkdir()
+        (evaluator / "evaluation-runtime.json").write_text(json.dumps(runtime), encoding="utf-8")
         action = {"event": "action_start", "action": "drive", "duration_wall_s": 1, "command": {},
                   "wall_time_utc": "first"}
         tick = {"step": 1, "wall_time_s": 1.0,
@@ -98,12 +101,20 @@ class PilotComparisonTests(unittest.TestCase):
         def record():
             (pilot / "pilot.jsonl").write_text(json.dumps(action), encoding="utf-8")
             (evaluator / "pilot-motion.jsonl").write_text(json.dumps(tick), encoding="utf-8")
+            receipt["outputs_sha256"] = output_digests(self.root)
+            receipt_file.write_text(json.dumps(receipt), encoding="utf-8")
+            pin = hashlib.sha256(receipt_file.read_bytes()).hexdigest()
             return verified_attempt(self.root, pin)[0]
 
         with patch("compare_pilots.verify_bundle", return_value=self.reference["replay"]):
             initial = record()
             action["wall_time_utc"], tick["wall_time_s"] = "later", 3.0
-            self.assertEqual(record(), initial)
+            later = record()
+            self.assertNotEqual(later["receipt_sha256"], initial["receipt_sha256"])
+            self.assertNotEqual(later["pilot_outputs_sha256"], initial["pilot_outputs_sha256"])
+            self.assertNotEqual(later["evaluator_outputs_sha256"], initial["evaluator_outputs_sha256"])
+            for key in ("requested_actions_sha256", "applied_controls_sha256"):
+                self.assertEqual(later[key], initial[key])
             tick["observation"]["watchdog_expired"] = False
             changed = record()
         self.assertEqual(changed["requested_actions_sha256"], initial["requested_actions_sha256"])

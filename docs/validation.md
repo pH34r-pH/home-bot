@@ -69,8 +69,15 @@ python scripts/compare_pilots.py artifacts/reference artifacts/candidate \
 
 The command replays both independently pinned bundles and records their
 runtime identities, evaluator outcomes, and separate digests for the pilot
-and evaluator files. It compares the requested actions, the controller's
-applied commands and watchdog state at each step, and the evaluator's
+and evaluator files. Each receipt must record a zero simulator exit and
+identify the launcher, platform and Python environments. The evaluator
+runtime file must match its receipt and the world's physics step. The
+comparison also checks the bytes it reads after replay against the pinned
+output digests. A mismatch stops the comparison before any report.
+
+The simulator environments can differ. The report preserves those
+differences so they can be studied. It compares the requested actions,
+the controller's applied commands and watchdog state at each step, and the evaluator's
 sampling grid. The report includes maximum position and wrapped heading
 deltas when all three align. Keep both outcomes and the alignment result
 when the runs differ.
