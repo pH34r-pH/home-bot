@@ -1,5 +1,7 @@
 # Architecture
 
+[Start with the running simulator and follow a paired observation](architecture-guide.md)
+
 ## Target system
 
 The Pixel owns perception, pose estimation, navigation, behavior, face rendering
@@ -22,8 +24,8 @@ flowchart LR
 Today, a Python Webots controller and a loopback browser panel exercise the
 command/observation contract. The [Mega USB bench adapter](../firmware/README.md)
 provides separate timed PWM commands for calibration. The Android robot app and
-the Pixel-to-Mega link are future work. The control contract is reusable across platforms; Python code is not
-presented as a library that automatically runs in native Kotlin.
+the Pixel-to-Mega link are future work. A native Kotlin app can reuse the
+control contract. The Python controller runs on the desktop.
 
 The future Android app should separate `SensorSource`, `ActuatorSink`, behavior,
 and presentation. Its test mode will consume observations from a desktop bridge;

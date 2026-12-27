@@ -10,6 +10,8 @@ screen. A future arm/gripper will extend the platform to household tasks.
 
 ![Original Home Bot model in Webots, presenting its screen](docs/images/prototype.png)
 
+[Trace a simulator command and save your first camera observation](docs/architecture-guide.md)
+
 ## What works today
 
 - Original Apache-2.0 Webots robot model: two driven wheels with position
@@ -66,7 +68,7 @@ webots --mode=realtime sim/webots/worlds/inspection_room.wbt
 ```
 
 Alternatively, open `sim/webots/worlds/inspection_room.wbt` in Webots and press
-Play in **real-time** mode. Open **http://127.0.0.1:8765** in a browser.
+Play in **real-time** mode. Open <http://127.0.0.1:8765> in a browser.
 The 3D view also supports **W/S** drive, **A/D** turn, **X** stop, **F** show face,
 **C** camera forward, and **H** happy; focus the 3D view for keyboard controls.
 

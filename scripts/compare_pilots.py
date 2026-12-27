@@ -10,7 +10,7 @@ import re
 import sys
 from uuid import UUID
 
-from run_pilot import RECEIPT, json_lines, verify_bundle
+from run_pilot import RECEIPT, verify_bundle
 
 
 def canonical(value):
@@ -21,9 +21,55 @@ def fingerprint(value):
     return hashlib.sha256(canonical(value)).hexdigest()
 
 
-def control_fingerprint(path):
+def unique_fields(pairs):
+    fields = dict(pairs)
+    if len(fields) != len(pairs):
+        raise ValueError("duplicate fields in pilot evidence")
+    return fields
+
+
+def checked_rows(directory, name, outputs):
+    """Hash the exact records consumed by the comparison, after independent replay."""
     digest = hashlib.sha256()
-    for row in json_lines(path):
+    with (directory / name).open("rb") as stream:
+        for raw in stream:
+            digest.update(raw)
+            yield json.loads(raw.decode("utf-8"), object_pairs_hook=unique_fields)
+    if digest.hexdigest() != outputs.get(name):
+        raise ValueError("pilot evidence changed between replay and comparison")
+
+
+def verify_runtime(directory, receipt):
+    if type(receipt.get("exit_code")) is not int or receipt["exit_code"] != 0:
+        raise ValueError("a completed pilot must have a successful simulator exit")
+    runtime = receipt.get("runtime")
+    if not isinstance(runtime, dict):
+        raise ValueError("missing pilot runtime")
+    launcher = runtime.get("webots_launcher_sha256")
+    if not isinstance(launcher, str) or not re.fullmatch(r"[0-9a-f]{64}", launcher):
+        raise ValueError("missing simulator launcher identity")
+    for key in ("webots_version", "platform", "runner_python"):
+        if not isinstance(runtime.get(key), str) or not runtime[key].strip():
+            raise ValueError("missing simulator environment identity")
+    verify_evaluator(directory, receipt, runtime.get("evaluator"))
+
+
+def verify_evaluator(directory, receipt, declared):
+    name = "evaluator/evaluation-runtime.json"
+    raw = (directory / name).read_bytes()
+    if hashlib.sha256(raw).hexdigest() != receipt["outputs_sha256"].get(name):
+        raise ValueError("evaluator runtime changed during comparison")
+    evaluator = json.loads(raw.decode("utf-8"), object_pairs_hook=unique_fields)
+    if (not isinstance(evaluator, dict) or canonical(evaluator) != canonical(declared)
+            or not isinstance(evaluator.get("python"), str) or not evaluator["python"].strip()
+            or type(evaluator.get("physics_step_ms")) is not int
+            or evaluator["physics_step_ms"] != receipt["world"]["basicTimeStep"]):
+        raise ValueError("evaluator runtime differs from the pilot receipt or world")
+
+
+def control_fingerprint(records):
+    digest = hashlib.sha256()
+    for row in records:
         state = row["observation"]
         digest.update(canonical([row["step"], state["applied_command"], state["watchdog_expired"]]) + b"\n")
     return digest.hexdigest()
@@ -36,7 +82,9 @@ def verified_attempt(directory, expected_sha256):
     raw = path.read_bytes()
     if hashlib.sha256(raw).hexdigest() != expected_sha256:
         raise ValueError("pilot receipt differs from its expected SHA-256")
-    receipt = json.loads(raw)
+    receipt = json.loads(raw, object_pairs_hook=unique_fields)
+    if not isinstance(receipt, dict) or type(receipt.get("schema_version")) is not int:
+        raise ValueError("expected a pilot receipt object")
     attempt_id = receipt["attempt_id"]
     if (not isinstance(attempt_id, str) or str(UUID(attempt_id)) != attempt_id
             or receipt["source_dirty"] is not False
@@ -44,15 +92,12 @@ def verified_attempt(directory, expected_sha256):
         raise ValueError("comparison requires a clean, identified source attempt")
 
     replay = verify_bundle(directory)
-    if path.read_bytes() != raw:
-        raise ValueError("pilot receipt changed during replay")
-    pilot = directory / "pilot"
-    evaluator = directory / "evaluator"
+    verify_runtime(directory, receipt)
+    outputs = receipt["outputs_sha256"]
     actions = [
         [row["action"], row["duration_wall_s"], row["command"]]
-        for row in json_lines(pilot / "pilot.jsonl") if row["event"] == "action_start"
+        for row in checked_rows(directory, "pilot/pilot.jsonl", outputs) if row["event"] == "action_start"
     ]
-    outputs = receipt["outputs_sha256"]
     groups = {
         group: fingerprint({name: digest for name, digest in outputs.items() if name.startswith(group + "/")})
         for group in ("pilot", "evaluator")
@@ -67,10 +112,15 @@ def verified_attempt(directory, expected_sha256):
         "pilot_outputs_sha256": groups["pilot"],
         "evaluator_outputs_sha256": groups["evaluator"],
         "requested_actions_sha256": fingerprint(actions),
-        "applied_controls_sha256": control_fingerprint(evaluator / "pilot-motion.jsonl"),
+        "applied_controls_sha256": control_fingerprint(
+            checked_rows(directory, "evaluator/pilot-motion.jsonl", outputs)
+        ),
         "replay": replay,
     }
-    return summary, list(json_lines(evaluator / "evaluation.jsonl"))
+    samples = list(checked_rows(directory, "evaluator/evaluation.jsonl", outputs))
+    if path.read_bytes() != raw:
+        raise ValueError("pilot receipt changed during replay or comparison")
+    return summary, samples
 
 
 def pose_discrepancy(reference, candidate):
@@ -127,7 +177,7 @@ def main():
         reference = verified_attempt(args.reference, args.reference_receipt_sha256)
         candidate = verified_attempt(args.candidate, args.candidate_receipt_sha256)
         sys.stdout.buffer.write(canonical(comparison(reference, candidate)) + b"\n")
-    except (OSError, ValueError, TypeError, KeyError, OverflowError) as exc:
+    except (OSError, ValueError, TypeError, KeyError, OverflowError, RecursionError) as exc:
         parser.exit(1, f"pilot comparison failed ({exc})\n")
 
 
